@@ -1,0 +1,23 @@
+{
+    "device_name": "HC-05",
+    "address": "",
+    "write_uuid": "0000ffe1-0000-1000-8000-00805f9b34fb",
+    "notify_uuid": "0000ffe1-0000-1000-8000-00805f9b34fb",
+    "alternate_write_uuid": "0000ffe2-0000-1000-8000-00805f9b34fb",
+    "line_ending": "none",
+    "step_count": 1,
+    "gesture_count": 1,
+    "auto_reconnect": true,
+    "reconnect_delay": 3,
+    "keyboard_enabled": false,
+    "key_repeat_guard_ms": 180,
+    "stop_command": "w 9 0",
+    "stand_command": "w 0 1",
+    "sit_command": "w 0 0",
+    "forward_command": "w 1 {steps}",
+    "backward_command": "w 2 {steps}",
+    "right_command": "w 3 {steps}",
+    "left_command": "w 4 {steps}",
+    "shake_command": "w 5 {count}",
+    "wave_command": "w 6 {count}"
+}
