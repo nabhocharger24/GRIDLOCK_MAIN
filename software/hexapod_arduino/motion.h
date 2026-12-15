@@ -1,16 +1,18 @@
 #ifndef MOTION_H
 #define MOTION_H
 
-static int lut_standby_length = 1;
-static int lut_standby[1][6][3] = {{{350, 425, 388},
+#include <stdint.h>
+
+static const int lut_standby_length = 1;
+static const int16_t lut_standby[1][6][3] = {{{350, 425, 388},
                                    {350, 275, 312},
                                    {350, 275, 312},
                                    {350, 275, 312},
                                    {350, 425, 388},
                                    {350, 425, 388}}};
 
-static int lut_walk_0_length = 28;
-static int lut_walk_0[28][6][3] = {{{350, 529, 448},
+static const int lut_walk_0_length = 28;
+static const int16_t lut_walk_0[28][6][3] = {{{350, 529, 448},
                                    {350, 275, 312},
                                    {350, 171, 252},
                                    {350, 275, 312},
@@ -179,8 +181,8 @@ static int lut_walk_0[28][6][3] = {{{350, 529, 448},
                                    {360, 525, 446},
                                    {345, 427, 394}}};
 
-static int lut_walk_180_length = 28;
-static int lut_walk_180[28][6][3] = {{{350, 529, 448},
+static const int lut_walk_180_length = 28;
+static const int16_t lut_walk_180[28][6][3] = {{{350, 529, 448},
                                    {350, 275, 312},
                                    {350, 171, 252},
                                    {350, 275, 312},
@@ -349,8 +351,8 @@ static int lut_walk_180[28][6][3] = {{{350, 529, 448},
                                    {340, 525, 446},
                                    {355, 422, 380}}};
 
-static int lut_walk_r45_length = 28;
-static int lut_walk_r45[28][6][3] = {{{350, 529, 448},
+static const int lut_walk_r45_length = 28;
+static const int16_t lut_walk_r45[28][6][3] = {{{350, 529, 448},
                                    {350, 275, 312},
                                    {350, 171, 252},
                                    {350, 275, 312},
@@ -519,8 +521,8 @@ static int lut_walk_r45[28][6][3] = {{{350, 529, 448},
                                    {357, 515, 433},
                                    {350, 428, 397}}};
 
-static int lut_walk_r90_length = 28;
-static int lut_walk_r90[28][6][3] = {{{350, 529, 448},
+static const int lut_walk_r90_length = 28;
+static const int16_t lut_walk_r90[28][6][3] = {{{350, 529, 448},
                                    {350, 275, 312},
                                    {350, 171, 252},
                                    {350, 275, 312},
@@ -689,8 +691,8 @@ static int lut_walk_r90[28][6][3] = {{{350, 529, 448},
                                    {350, 512, 427},
                                    {355, 427, 394}}};
 
-static int lut_walk_r135_length = 28;
-static int lut_walk_r135[28][6][3] = {{{350, 529, 448},
+static const int lut_walk_r135_length = 28;
+static const int16_t lut_walk_r135[28][6][3] = {{{350, 529, 448},
                                    {350, 275, 312},
                                    {350, 171, 252},
                                    {350, 275, 312},
@@ -859,8 +861,8 @@ static int lut_walk_r135[28][6][3] = {{{350, 529, 448},
                                    {343, 515, 433},
                                    {357, 425, 387}}};
 
-static int lut_walk_l45_length = 28;
-static int lut_walk_l45[28][6][3] = {{{350, 529, 448},
+static const int lut_walk_l45_length = 28;
+static const int16_t lut_walk_l45[28][6][3] = {{{350, 529, 448},
                                    {350, 275, 312},
                                    {350, 171, 252},
                                    {350, 275, 312},
@@ -1029,8 +1031,8 @@ static int lut_walk_l45[28][6][3] = {{{350, 529, 448},
                                    {358, 536, 460},
                                    {343, 425, 387}}};
 
-static int lut_walk_l90_length = 28;
-static int lut_walk_l90[28][6][3] = {{{350, 529, 448},
+static const int lut_walk_l90_length = 28;
+static const int16_t lut_walk_l90[28][6][3] = {{{350, 529, 448},
                                    {350, 275, 312},
                                    {350, 171, 252},
                                    {350, 275, 312},
@@ -1199,8 +1201,8 @@ static int lut_walk_l90[28][6][3] = {{{350, 529, 448},
                                    {350, 541, 466},
                                    {345, 422, 380}}};
 
-static int lut_walk_l135_length = 28;
-static int lut_walk_l135[28][6][3] = {{{350, 529, 448},
+static const int lut_walk_l135_length = 28;
+static const int16_t lut_walk_l135[28][6][3] = {{{350, 529, 448},
                                    {350, 275, 312},
                                    {350, 171, 252},
                                    {350, 275, 312},
@@ -1369,8 +1371,8 @@ static int lut_walk_l135[28][6][3] = {{{350, 529, 448},
                                    {342, 536, 460},
                                    {350, 421, 377}}};
 
-static int lut_fast_forward_length = 28;
-static int lut_fast_forward[28][6][3] = {{{335, 533, 427},
+static const int lut_fast_forward_length = 28;
+static const int16_t lut_fast_forward[28][6][3] = {{{335, 533, 427},
                                    {350, 275, 312},
                                    {365, 167, 273},
                                    {350, 275, 312},
@@ -1539,8 +1541,8 @@ static int lut_fast_forward[28][6][3] = {{{335, 533, 427},
                                    {365, 520, 413},
                                    {342, 429, 399}}};
 
-static int lut_fast_backward_length = 28;
-static int lut_fast_backward[28][6][3] = {{{335, 533, 427},
+static const int lut_fast_backward_length = 28;
+static const int16_t lut_fast_backward[28][6][3] = {{{335, 533, 427},
                                    {350, 275, 312},
                                    {365, 167, 273},
                                    {350, 275, 312},
@@ -1709,8 +1711,8 @@ static int lut_fast_backward[28][6][3] = {{{335, 533, 427},
                                    {335, 520, 413},
                                    {357, 420, 375}}};
 
-static int lut_turn_left_length = 28;
-static int lut_turn_left[28][6][3] = {{{350, 547, 455},
+static const int lut_turn_left_length = 28;
+static const int16_t lut_turn_left[28][6][3] = {{{350, 547, 455},
                                    {350, 275, 312},
                                    {350, 153, 245},
                                    {350, 275, 312},
@@ -1879,8 +1881,8 @@ static int lut_turn_left[28][6][3] = {{{350, 547, 455},
                                    {338, 543, 453},
                                    {358, 425, 387}}};
 
-static int lut_turn_right_length = 28;
-static int lut_turn_right[28][6][3] = {{{350, 547, 455},
+static const int lut_turn_right_length = 28;
+static const int16_t lut_turn_right[28][6][3] = {{{350, 547, 455},
                                    {350, 275, 312},
                                    {350, 153, 245},
                                    {350, 275, 312},
@@ -2049,8 +2051,8 @@ static int lut_turn_right[28][6][3] = {{{350, 547, 455},
                                    {362, 543, 453},
                                    {342, 425, 387}}};
 
-static int lut_climb_forward_length = 28;
-static int lut_climb_forward[28][6][3] = {{{324, 526, 395},
+static const int lut_climb_forward_length = 28;
+static const int16_t lut_climb_forward[28][6][3] = {{{324, 526, 395},
                                    {350, 373, 402},
                                    {376, 174, 305},
                                    {350, 373, 402},
@@ -2219,8 +2221,8 @@ static int lut_climb_forward[28][6][3] = {{{324, 526, 395},
                                    {355, 505, 373},
                                    {347, 328, 303}}};
 
-static int lut_climb_backward_length = 28;
-static int lut_climb_backward[28][6][3] = {{{324, 526, 395},
+static const int lut_climb_backward_length = 28;
+static const int16_t lut_climb_backward[28][6][3] = {{{324, 526, 395},
                                    {350, 373, 402},
                                    {376, 174, 305},
                                    {350, 373, 402},
@@ -2389,8 +2391,8 @@ static int lut_climb_backward[28][6][3] = {{{324, 526, 395},
                                    {345, 505, 373},
                                    {353, 326, 293}}};
 
-static int lut_rotate_x_length = 28;
-static int lut_rotate_x[28][6][3] = {{{359, 497, 421},
+static const int lut_rotate_x_length = 28;
+static const int16_t lut_rotate_x[28][6][3] = {{{359, 497, 421},
                                    {367, 272, 312},
                                    {366, 344, 357},
                                    {341, 203, 279},
@@ -2559,8 +2561,8 @@ static int lut_rotate_x[28][6][3] = {{{359, 497, 421},
                                    {333, 427, 388},
                                    {335, 366, 352}}};
 
-static int lut_rotate_y_length = 28;
-static int lut_rotate_y[28][6][3] = {{{365, 371, 356},
+static const int lut_rotate_y_length = 28;
+static const int16_t lut_rotate_y[28][6][3] = {{{365, 371, 356},
                                    {350, 351, 357},
                                    {335, 329, 344},
                                    {359, 218, 288},
@@ -2729,8 +2731,8 @@ static int lut_rotate_y[28][6][3] = {{{365, 371, 356},
                                    {348, 490, 415},
                                    {340, 475, 412}}};
 
-static int lut_rotate_z_length = 28;
-static int lut_rotate_z[28][6][3] = {{{362, 381, 362},
+static const int lut_rotate_z_length = 28;
+static const int16_t lut_rotate_z[28][6][3] = {{{362, 381, 362},
                                    {350, 337, 348},
                                    {338, 319, 338},
                                    {358, 229, 292},
@@ -2899,8 +2901,8 @@ static int lut_rotate_z[28][6][3] = {{{362, 381, 362},
                                    {353, 485, 413},
                                    {345, 482, 413}}};
 
-static int lut_twist_length = 28;
-static int lut_twist[28][6][3] = {{{353, 446, 399},
+static const int lut_twist_length = 28;
+static const int16_t lut_twist[28][6][3] = {{{353, 446, 399},
                                    {355, 275, 312},
                                    {354, 296, 325},
                                    {347, 254, 301},
@@ -3069,8 +3071,8 @@ static int lut_twist[28][6][3] = {{{353, 446, 399},
                                    {331, 426, 388},
                                    {330, 392, 365}}};
 
-static int lut_standup_length = 28;
-static int lut_standup[28][6][3] = {{{350, 512, 350},
+static const int lut_standup_length = 28;
+static const int16_t lut_standup[28][6][3] = {{{350, 512, 350},
                                    {350, 187, 350},
                                    {350, 188, 350},
                                    {350, 188, 350},

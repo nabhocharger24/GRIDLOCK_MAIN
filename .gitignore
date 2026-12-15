@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.ipynb_checkpoints/
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Databases & Dynamic Storage
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+overlords/storage/*.db
+overlords/storage/*.db-journal
+overlords/storage/*.sqlite
+overlords/storage/*.sqlite3
+overlords/storage/*.png
+overlords/storage/snapshots/*
+!overlords/storage/snapshots/.gitkeep
+!overlords/storage/.gitkeep
+
+# Local Config & Secrets
+.env
+.env.local
+software/pc/config.json
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

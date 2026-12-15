@@ -331,7 +331,7 @@ def gen_rotatez_path(standby_coordinate, g_steps=28, z_lift=4.5, xy_radius=1):
 
         m = get_rotate_y_matrix(
             np.arctan2(x, z_lift) * 180 / np.pi
-        ) * get_rotate_x_matrix(np.arctan2(y, z_lift) * 180 / np.pi)
+        ) @ get_rotate_x_matrix(np.arctan2(y, z_lift) * 180 / np.pi)
 
         path[i, :, :] = ((np.matmul(m, scx.T)).T)[:, :-1]
 
@@ -374,8 +374,8 @@ def gen_twist_path(
     for i in range(quarter):
         temp = (
             m
-            * get_rotate_z_matrix(i * step_x_angle)
-            * get_rotate_x_matrix(i * step_y_angle)
+            @ get_rotate_z_matrix(i * step_x_angle)
+            @ get_rotate_x_matrix(i * step_y_angle)
         )
 
         path[i, :, :] = ((np.matmul(temp, scx.T)).T)[:, :-1]
@@ -383,8 +383,8 @@ def gen_twist_path(
     for i in range(quarter):
         temp = (
             m
-            * get_rotate_z_matrix((quarter - i) * step_x_angle)
-            * get_rotate_x_matrix((quarter - i) * step_y_angle)
+            @ get_rotate_z_matrix((quarter - i) * step_x_angle)
+            @ get_rotate_x_matrix((quarter - i) * step_y_angle)
         )
 
         path[i + quarter * 1, :, :] = ((np.matmul(temp, scx.T)).T)[:, :-1]
@@ -392,8 +392,8 @@ def gen_twist_path(
     for i in range(quarter):
         temp = (
             m
-            * get_rotate_z_matrix(-i * step_x_angle)
-            * get_rotate_x_matrix(i * step_y_angle)
+            @ get_rotate_z_matrix(-i * step_x_angle)
+            @ get_rotate_x_matrix(i * step_y_angle)
         )
 
         path[i + quarter * 2, :, :] = ((np.matmul(temp, scx.T)).T)[:, :-1]
@@ -401,8 +401,8 @@ def gen_twist_path(
     for i in range(quarter):
         temp = (
             m
-            * get_rotate_z_matrix((-quarter + i) * step_x_angle)
-            * get_rotate_x_matrix((quarter - i) * step_y_angle)
+            @ get_rotate_z_matrix((-quarter + i) * step_x_angle)
+            @ get_rotate_x_matrix((quarter - i) * step_y_angle)
         )
 
         path[i + quarter * 3, :, :] = ((np.matmul(temp, scx.T)).T)[:, :-1]
@@ -436,9 +436,10 @@ def gen_standup_path(standby_coordinate, laydown_coordinate, steps=28):
 
     lut_standup = np.zeros((standing_up_lut_size, 6, 3))
 
+    laydown_buf = np.array(laydown_coordinate, copy=True)
     for idx, var in enumerate(lift_up_linspace):
-        laydown_coordinate[:, 2] = var
-        lut_standup[idx, :, :] = laydown_coordinate
+        laydown_buf[:, 2] = var
+        lut_standup[idx, :, :] = laydown_buf
 
     radius = (lut_standup[lift_up_size - 1, 1, 0] - standby_coordinate[1, 0]) / 2
 

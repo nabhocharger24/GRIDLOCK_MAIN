@@ -34,13 +34,13 @@ enum MotionMode {
 // {{leg1_join1, leg1_join2, leg1_join3},
 //  {leg2_join1, leg2_join2, leg2_join3},
 //  {leg3_join1, leg3_join2, leg3_join3}}
-static int left_legs[3][3] = {{0, 2, 1}, {7, 5, 10}, {15, 12, 14}};
-static int right_legs[3][3] = {{15, 12, 14}, {8, 9, 5}, {0, 2, 1}};
+static const int16_t left_legs[3][3] = {{0, 2, 1}, {7, 5, 10}, {15, 12, 14}};
+static const int16_t right_legs[3][3] = {{15, 12, 14}, {8, 9, 5}, {0, 2, 1}};
 
 // Offset to correct the installation error. Offset value is the number of ticks
-static int left_offset_ticks[3][3] = {
+static const int16_t left_offset_ticks[3][3] = {
     {-5, 10, 0}, {-15, 0, -20}, {20, -10, 10}};
-static int right_offset_ticks[3][3] = {
+static const int16_t right_offset_ticks[3][3] = {
     {20, -10, 0}, {-15, -5, -20}, {-10, 10, -20}};
 
 /** WiFi Configurations */

@@ -21,13 +21,45 @@ Adafruit_PWMServoDriver left_pwm = Adafruit_PWMServoDriver(0x40);
 Adafruit_PWMServoDriver right_pwm = Adafruit_PWMServoDriver(0x41);
 
 MotionMode current_motion = MotionMode::Mode_Standby;
-MotionMode next_motion = MotionMode::Mode_Standby;
+volatile MotionMode next_motion = MotionMode::Mode_Standby;
 
 const char *ssid = APSSID;
 const char *password = APPSK;
 AsyncUDP udp_socket;
 
-bool ota_mode = true;
+volatile bool ota_mode = true;
+
+struct CommandMapping {
+  const char *cmd;
+  MotionMode mode;
+};
+
+static const CommandMapping kCommandTable[] = {
+  {"standby",       MotionMode::Mode_Standby},
+  {"walk0",         MotionMode::Mode_Walk_0},
+  {"walk180",       MotionMode::Mode_Walk_180},
+  {"walkr45",       MotionMode::Mode_Walk_R45},
+  {"walkr90",       MotionMode::Mode_Walk_R90},
+  {"walkr135",      MotionMode::Mode_Walk_R135},
+  {"walkl45",       MotionMode::Mode_Walk_L45},
+  {"walkl90",       MotionMode::Mode_Walk_L90},
+  {"walkl135",      MotionMode::Mode_Walk_L135},
+  {"fastforward",   MotionMode::Mode_Fast_Forward},
+  {"fastbackward",  MotionMode::Mode_Fast_Backward},
+  {"turnleft",      MotionMode::Mode_Turn_Left},
+  {"turnright",     MotionMode::Mode_Turn_Right},
+  {"climbforward",  MotionMode::Mode_Climb_Forward},
+  {"climbbackward", MotionMode::Mode_Climb_Backward},
+  {"rotatex",       MotionMode::Mode_Rotate_X},
+  {"rotatey",       MotionMode::Mode_Rotate_Y},
+  {"rotatez",       MotionMode::Mode_Rotate_Z},
+  {"twist",         MotionMode::Mode_Twist},
+};
+
+void boot_up_motion(int lut_size, const int16_t lut[][6][3]);
+void exec_motion(int lut_size, const int16_t lut[][6][3]);
+void exec_transition(const int16_t start_pos[][6][3], int start_pos_idx,
+                     const int16_t end_pos[][6][3], int end_pos_idx);
 
 /**
    @brief Sets up the hexapod robot system.
@@ -112,58 +144,27 @@ void setup() {
       Serial.println();
       // reply to the client
       packet.printf("Got %u bytes of data", packet.length());
-      char *packet_ptr = (char *)packet.data();
-      String inputString = "";
-      for (int str_idx = 0; str_idx < packet.length(); str_idx++) {
+      const char *packet_ptr = (const char *)packet.data();
+      char cmd_buf[24];
+      size_t cmd_len = 0;
+
+      for (size_t str_idx = 0; str_idx < packet.length(); str_idx++) {
         char inChar = packet_ptr[str_idx];
-
-        if (inChar != '\n' && inChar != ':') {
-          // add it to the inputString:
-          inputString += inChar;
-        } else if (inChar == ':') {
-          MotionMode current_mode = next_motion;
-          if (inputString == String("standby")) {
-            next_motion = MotionMode::Mode_Standby;
-          } else if (inputString == String("walk0")) {
-            next_motion = MotionMode::Mode_Walk_0;
-          } else if (inputString == String("walk180")) {
-            next_motion = MotionMode::Mode_Walk_180;
-          } else if (inputString == String("walkr45")) {
-            next_motion = MotionMode::Mode_Walk_R45;
-          } else if (inputString == String("walkr90")) {
-            next_motion = MotionMode::Mode_Walk_R90;
-          } else if (inputString == String("walkr135")) {
-            next_motion = MotionMode::Mode_Walk_R135;
-          } else if (inputString == String("walkl45")) {
-            next_motion = MotionMode::Mode_Walk_L45;
-          } else if (inputString == String("walkl90")) {
-            next_motion = MotionMode::Mode_Walk_L90;
-          } else if (inputString == String("walkl135")) {
-            next_motion = MotionMode::Mode_Walk_L135;
-          } else if (inputString == String("fastforward")) {
-            next_motion = MotionMode::Mode_Fast_Forward;
-          } else if (inputString == String("fastbackward")) {
-            next_motion = MotionMode::Mode_Fast_Backward;
-          } else if (inputString == String("turnleft")) {
-            next_motion = MotionMode::Mode_Turn_Left;
-          } else if (inputString == String("turnright")) {
-            next_motion = MotionMode::Mode_Turn_Right;
-          } else if (inputString == String("climbforward")) {
-            next_motion = MotionMode::Mode_Climb_Forward;
-          } else if (inputString == String("climbbackward")) {
-            next_motion = MotionMode::Mode_Climb_Backward;
-          } else if (inputString == String("rotatex")) {
-            next_motion = MotionMode::Mode_Rotate_X;
-          } else if (inputString == String("rotatey")) {
-            next_motion = MotionMode::Mode_Rotate_Y;
-          } else if (inputString == String("rotatez")) {
-            next_motion = MotionMode::Mode_Rotate_Z;
-          } else if (inputString == String("twist")) {
-            next_motion = MotionMode::Mode_Twist;
+        if (inChar == '\n' || inChar == '\r') {
+          continue;
+        }
+        if (inChar == ':') {
+          cmd_buf[cmd_len] = '\0';
+          for (size_t i = 0; i < sizeof(kCommandTable) / sizeof(kCommandTable[0]); i++) {
+            if (strcmp(cmd_buf, kCommandTable[i].cmd) == 0) {
+              next_motion = kCommandTable[i].mode;
+              break;
+            }
           }
-
-          inputString = "";
+          cmd_len = 0;
           ota_mode = false;
+        } else if (cmd_len < sizeof(cmd_buf) - 1) {
+          cmd_buf[cmd_len++] = inChar;
         }
       }
     });
@@ -185,44 +186,26 @@ void setup() {
    `ArduinoOTA.handle()`.
 */
 void loop() {
-  if (next_motion == MotionMode::Mode_Walk_0) {
-    exec_motion(lut_walk_0_length, lut_walk_0);
-  } else if (next_motion == MotionMode::Mode_Walk_180) {
-    exec_motion(lut_walk_180_length, lut_walk_180);
-  } else if (next_motion == MotionMode::Mode_Walk_R45) {
-    exec_motion(lut_walk_r45_length, lut_walk_r45);
-  } else if (next_motion == MotionMode::Mode_Walk_R90) {
-    exec_motion(lut_walk_r90_length, lut_walk_r90);
-  } else if (next_motion == MotionMode::Mode_Walk_R135) {
-    exec_motion(lut_walk_r135_length, lut_walk_r135);
-  } else if (next_motion == MotionMode::Mode_Walk_L45) {
-    exec_motion(lut_walk_l45_length, lut_walk_l45);
-  } else if (next_motion == MotionMode::Mode_Walk_L90) {
-    exec_motion(lut_walk_l90_length, lut_walk_l90);
-  } else if (next_motion == MotionMode::Mode_Walk_L135) {
-    exec_motion(lut_walk_l135_length, lut_walk_l135);
-  } else if (next_motion == MotionMode::Mode_Fast_Forward) {
-    exec_motion(lut_fast_forward_length, lut_fast_forward);
-  } else if (next_motion == MotionMode::Mode_Fast_Backward) {
-    exec_motion(lut_fast_backward_length, lut_fast_backward);
-  } else if (next_motion == MotionMode::Mode_Turn_Left) {
-    exec_motion(lut_turn_left_length, lut_turn_left);
-  } else if (next_motion == MotionMode::Mode_Turn_Right) {
-    exec_motion(lut_turn_right_length, lut_turn_right);
-  } else if (next_motion == MotionMode::Mode_Climb_Forward) {
-    exec_motion(lut_climb_forward_length, lut_climb_forward);
-  } else if (next_motion == MotionMode::Mode_Climb_Backward) {
-    exec_motion(lut_climb_backward_length, lut_climb_backward);
-  } else if (next_motion == MotionMode::Mode_Rotate_X) {
-    exec_motion(lut_rotate_x_length, lut_rotate_x);
-  } else if (next_motion == MotionMode::Mode_Rotate_Y) {
-    exec_motion(lut_rotate_y_length, lut_rotate_y);
-  } else if (next_motion == MotionMode::Mode_Rotate_Z) {
-    exec_motion(lut_rotate_z_length, lut_rotate_z);
-  } else if (next_motion == MotionMode::Mode_Twist) {
-    exec_motion(lut_twist_length, lut_twist);
-  } else {
-    exec_motion(lut_standby_length, lut_standby);
+  switch (next_motion) {
+    case MotionMode::Mode_Walk_0:        exec_motion(lut_walk_0_length, lut_walk_0); break;
+    case MotionMode::Mode_Walk_180:      exec_motion(lut_walk_180_length, lut_walk_180); break;
+    case MotionMode::Mode_Walk_R45:      exec_motion(lut_walk_r45_length, lut_walk_r45); break;
+    case MotionMode::Mode_Walk_R90:      exec_motion(lut_walk_r90_length, lut_walk_r90); break;
+    case MotionMode::Mode_Walk_R135:     exec_motion(lut_walk_r135_length, lut_walk_r135); break;
+    case MotionMode::Mode_Walk_L45:      exec_motion(lut_walk_l45_length, lut_walk_l45); break;
+    case MotionMode::Mode_Walk_L90:      exec_motion(lut_walk_l90_length, lut_walk_l90); break;
+    case MotionMode::Mode_Walk_L135:     exec_motion(lut_walk_l135_length, lut_walk_l135); break;
+    case MotionMode::Mode_Fast_Forward:  exec_motion(lut_fast_forward_length, lut_fast_forward); break;
+    case MotionMode::Mode_Fast_Backward: exec_motion(lut_fast_backward_length, lut_fast_backward); break;
+    case MotionMode::Mode_Turn_Left:     exec_motion(lut_turn_left_length, lut_turn_left); break;
+    case MotionMode::Mode_Turn_Right:    exec_motion(lut_turn_right_length, lut_turn_right); break;
+    case MotionMode::Mode_Climb_Forward: exec_motion(lut_climb_forward_length, lut_climb_forward); break;
+    case MotionMode::Mode_Climb_Backward:exec_motion(lut_climb_backward_length, lut_climb_backward); break;
+    case MotionMode::Mode_Rotate_X:      exec_motion(lut_rotate_x_length, lut_rotate_x); break;
+    case MotionMode::Mode_Rotate_Y:      exec_motion(lut_rotate_y_length, lut_rotate_y); break;
+    case MotionMode::Mode_Rotate_Z:      exec_motion(lut_rotate_z_length, lut_rotate_z); break;
+    case MotionMode::Mode_Twist:         exec_motion(lut_twist_length, lut_twist); break;
+    default:                             exec_motion(lut_standby_length, lut_standby); break;
   }
 
   if (ota_mode) {
@@ -249,7 +232,7 @@ void posture_calibration() {
   }
 }
 
-void boot_up_motion(int lut_size, int lut[][6][3]) {
+void boot_up_motion(int lut_size, const int16_t lut[][6][3]) {
   for (int leg_idx = 0; leg_idx < 3; leg_idx++) {
     for (int joint_idx = 0; joint_idx < 3; joint_idx++) {
       right_pwm.setPWM(right_legs[leg_idx][joint_idx], 0,
@@ -289,7 +272,7 @@ void boot_up_motion(int lut_size, int lut[][6][3]) {
    @param lut The LUT containing the PWM values for each joint at each step of
    the motion.
 */
-void exec_motion(int lut_size, int lut[][6][3]) {
+void exec_motion(int lut_size, const int16_t lut[][6][3]) {
   int mid_step = (int)(lut_size / 2);
   if (current_motion == MotionMode::Mode_Standby) {
     exec_transition(lut_standby, 0, lut, 0);
@@ -334,8 +317,8 @@ void exec_motion(int lut_size, int lut[][6][3]) {
    @param end_pos The ending position LUT.
    @param end_pos_idx The index of the ending position in the end_pos LUT.
 */
-void exec_transition(int start_pos[][6][3], int start_pos_idx,
-                     int end_pos[][6][3], int end_pos_idx) {
+void exec_transition(const int16_t start_pos[][6][3], int start_pos_idx,
+                     const int16_t end_pos[][6][3], int end_pos_idx) {
   int tick_step = 6;
   int max_step = 0;
   int signed_ticks[6][3];
@@ -357,7 +340,7 @@ void exec_transition(int start_pos[][6][3], int start_pos_idx,
       max_step = max(max_step, abs(diff));
     }
   }
-  max_step = ceil(max_step / tick_step);
+  max_step = (max_step + tick_step - 1) / tick_step;
   for (int step_idx = 0; step_idx < max_step; step_idx++) {
     for (int leg_idx = 0; leg_idx < 3; leg_idx++) {
       for (int joint_idx = 0; joint_idx < 3; joint_idx++) {

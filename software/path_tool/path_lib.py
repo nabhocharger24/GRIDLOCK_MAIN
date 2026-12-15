@@ -96,16 +96,18 @@ def get_rotate_x_matrix(angle):
         angle (float): The angle of rotation in degrees.
 
     Returns:
-        numpy.matrix: A 4x4 rotation matrix.
+        numpy.ndarray: A 4x4 rotation matrix.
     """
-    angle = angle * np.pi / 180
-    return np.matrix(
+    angle = np.deg2rad(angle)
+    c, s = np.cos(angle), np.sin(angle)
+    return np.array(
         [
-            [1, 0, 0, 0],
-            [0, np.cos(angle), -np.sin(angle), 0],
-            [0, np.sin(angle), np.cos(angle), 0],
-            [0, 0, 0, 1],
-        ]
+            [1.0, 0.0, 0.0, 0.0],
+            [0.0, c, -s, 0.0],
+            [0.0, s, c, 0.0],
+            [0.0, 0.0, 0.0, 1.0],
+        ],
+        dtype=float,
     )
 
 
@@ -116,16 +118,18 @@ def get_rotate_y_matrix(angle):
         angle (float): The angle of rotation in degrees.
 
     Returns:
-        numpy.matrix: A 4x4 rotation matrix.
+        numpy.ndarray: A 4x4 rotation matrix.
     """
-    angle = angle * np.pi / 180
-    return np.matrix(
+    angle = np.deg2rad(angle)
+    c, s = np.cos(angle), np.sin(angle)
+    return np.array(
         [
-            [np.cos(angle), 0, np.sin(angle), 0],
-            [0, 1, 0, 0],
-            [-np.sin(angle), 0, np.cos(angle), 0],
-            [0, 0, 0, 1],
-        ]
+            [c, 0.0, s, 0.0],
+            [0.0, 1.0, 0.0, 0.0],
+            [-s, 0.0, c, 0.0],
+            [0.0, 0.0, 0.0, 1.0],
+        ],
+        dtype=float,
     )
 
 
@@ -136,16 +140,18 @@ def get_rotate_z_matrix(angle):
         angle (float): The angle of rotation in degrees.
 
     Returns:
-        numpy.matrix: A 4x4 rotation matrix.
+        numpy.ndarray: A 4x4 rotation matrix.
     """
-    angle = angle * np.pi / 180
-    return np.matrix(
+    angle = np.deg2rad(angle)
+    c, s = np.cos(angle), np.sin(angle)
+    return np.array(
         [
-            [np.cos(angle), -np.sin(angle), 0, 0],
-            [np.sin(angle), np.cos(angle), 0, 0],
-            [0, 0, 1, 0],
-            [0, 0, 0, 1],
-        ]
+            [c, -s, 0.0, 0.0],
+            [s, c, 0.0, 0.0],
+            [0.0, 0.0, 1.0, 0.0],
+            [0.0, 0.0, 0.0, 1.0],
+        ],
+        dtype=float,
     )
 
 
@@ -153,14 +159,14 @@ def matrix_mul(m, pt):
     """Multiplies a 4x4 matrix with a 3D point.
 
     Args:
-        m (numpy.matrix): A 4x4 matrix.
+        m (numpy.ndarray): A 4x4 matrix.
         pt (list): A 3D point represented as a list of three coordinates.
 
     Returns:
         list: The result of the matrix multiplication, represented as a list of three coordinates.
     """
-    ptx = list(pt) + [1]
-    return list((m * np.matrix(ptx).T).T.flat)[:-1]
+    ptx = np.append(np.asarray(pt, dtype=float), 1.0)
+    return (np.asarray(m, dtype=float) @ ptx)[:3].tolist()
 
 
 def path_rotate_x(path, angle):
@@ -176,8 +182,8 @@ def path_rotate_x(path, angle):
     Returns:
         numpy.ndarray: The rotated path.
     """
-    ptx = np.append(path, np.ones((np.shape(path)[0], 1)), axis=1)
-    return ((get_rotate_x_matrix(angle) * np.matrix(ptx).T).T)[:, :-1]
+    ptx = np.hstack([path, np.ones((path.shape[0], 1))])
+    return (ptx @ get_rotate_x_matrix(angle).T)[:, :-1]
 
 
 def path_rotate_y(path, angle):
@@ -193,8 +199,8 @@ def path_rotate_y(path, angle):
     Returns:
         numpy.ndarray: The rotated path.
     """
-    ptx = np.append(path, np.ones((np.shape(path)[0], 1)), axis=1)
-    return ((get_rotate_y_matrix(angle) * np.matrix(ptx).T).T)[:, :-1]
+    ptx = np.hstack([path, np.ones((path.shape[0], 1))])
+    return (ptx @ get_rotate_y_matrix(angle).T)[:, :-1]
 
 
 def path_rotate_z(path, angle):
@@ -210,8 +216,8 @@ def path_rotate_z(path, angle):
     Returns:
         numpy.ndarray: The rotated path.
     """
-    ptx = np.append(path, np.ones((np.shape(path)[0], 1)), axis=1)
-    return ((get_rotate_z_matrix(angle) * np.matrix(ptx).T).T)[:, :-1]
+    ptx = np.hstack([path, np.ones((path.shape[0], 1))])
+    return (ptx @ get_rotate_z_matrix(angle).T)[:, :-1]
 
 
 def inverse_kinematics(dest, config):
@@ -271,9 +277,11 @@ def inverse_kinematics(dest, config):
     y = local_dest[:, 2]
     ar = np.arctan2(y, x)
     lr2 = x * x + y * y
-    lr = np.sqrt(lr2)
-    a1 = np.arccos((lr2 + j2_j3 * j2_j3 - j3_tip * j3_tip) / (2 * j2_j3 * lr))
-    a2 = np.arccos((lr2 - j2_j3 * j2_j3 + j3_tip * j3_tip) / (2 * j3_tip * lr))
+    lr = np.maximum(np.sqrt(lr2), 1e-6)
+    cos_a1 = np.clip((lr2 + j2_j3 * j2_j3 - j3_tip * j3_tip) / (2 * j2_j3 * lr), -1.0, 1.0)
+    cos_a2 = np.clip((lr2 - j2_j3 * j2_j3 + j3_tip * j3_tip) / (2 * j3_tip * lr), -1.0, 1.0)
+    a1 = np.arccos(cos_a1)
+    a2 = np.arccos(cos_a2)
 
     angles[:, 1] = 90 - ((ar + a1) * 180 / np.pi) * leg_scale[:, 1]
     angles[:, 2] = (90 - ((a1 + a2) * 180 / np.pi)) * leg_scale[:, 1] + 90
