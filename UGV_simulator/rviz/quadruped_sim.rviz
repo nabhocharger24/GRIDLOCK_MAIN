@@ -1,0 +1,74 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Selection
+    Name: Selection
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Ground Grid
+      Enabled: true
+      Cell Size: 1
+      Plane: XY
+    - Class: rviz_default_plugins/TF
+      Name: TF Tree
+      Enabled: true
+      Show Arrows: true
+      Show Axes: true
+      Show Names: true
+    - Class: rviz_default_plugins/RobotModel
+      Name: Robot Model
+      Enabled: true
+      Description Topic:
+        Value: /robot_description
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Environment Markers
+      Enabled: true
+      Topic:
+        Value: /environment/markers
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Robot Text Markers
+      Enabled: true
+      Topic:
+        Value: /robots/text_markers
+    - Class: rviz_default_plugins/InteractiveMarkers
+      Name: Environment Editor
+      Enabled: true
+      Update Topic:
+        Value: /quadruped_environment_editor/update
+    - Class: rviz_default_plugins/Map
+      Name: Rough Terrain Occupancy
+      Enabled: true
+      Topic:
+        Value: /swarm/map
+    - Class: rviz_default_plugins/Path
+      Name: Quad 01 Path
+      Enabled: true
+      Topic:
+        Value: /quad_01/path
+    - Class: rviz_default_plugins/Pose
+      Name: Quad 01 Pose
+      Enabled: true
+      Topic:
+        Value: /quad_01/pose
+    - Class: rviz_default_plugins/LaserScan
+      Name: LiDAR Placeholder
+      Enabled: true
+      Topic:
+        Value: /sensors/scan
+    - Class: rviz_default_plugins/PointCloud2
+      Name: PointCloud Placeholder
+      Enabled: true
+      Topic:
+        Value: /sensors/pointcloud
+  Global Options:
+    Fixed Frame: map
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+  Value: true
+Window Geometry:
+  Height: 900
+  Width: 1400

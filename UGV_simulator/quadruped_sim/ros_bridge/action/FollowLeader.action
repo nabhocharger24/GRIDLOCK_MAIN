@@ -1,0 +1,10 @@
+# Goal
+string leader_robot_id
+---
+# Result
+bool success
+string message
+---
+# Feedback
+float32 progress
+string status
