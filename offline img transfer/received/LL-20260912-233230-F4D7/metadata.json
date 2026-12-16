@@ -1,0 +1,29 @@
+{
+    "schema_version": "1.0",
+    "mission_id": "LL-20260912-233230-F4D7",
+    "timestamp_local": "2026-09-12T23:32:30+05:30",
+    "timestamp_utc": "2026-09-12T18:02:30Z",
+    "drone": {
+        "id": "DRONE-01"
+    },
+    "location": {
+        "latitude": 22.5726,
+        "longitude": 88.3639,
+        "altitude_m": 0.0
+    },
+    "camera": {
+        "name": "RunCam"
+    },
+    "mission": {
+        "type": "SURVEY",
+        "operator": "GROUND-STATION"
+    },
+    "image": {
+        "filename": "LL-20260912-233230-F4D7.jpg",
+        "original_filename": "certificate (2).jpg",
+        "format": "JPEG",
+        "size_bytes": 69370,
+        "width": 877,
+        "height": 620
+    }
+}

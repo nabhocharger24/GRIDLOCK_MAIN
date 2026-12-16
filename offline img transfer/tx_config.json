@@ -1,0 +1,9 @@
+{
+    "drone_id": "DRONE-01",
+    "latitude": 22.572600,
+    "longitude": 88.363900,
+    "altitude_m": 0.0,
+    "camera": "RunCam",
+    "mission_type": "SURVEY",
+    "operator": "GROUND-STATION"
+}

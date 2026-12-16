@@ -1,0 +1,18 @@
+{
+  "processed_missions": [
+    "LL-20260912-221029-C203",
+    "LL-20260912-223411-8108"
+  ],
+  "updated": "2026-09-12T23:06:50",
+  "completed_missions": {
+    "LL-20260912-233230-F4D7": {
+      "completed_at": "2026-09-12T23:35:08",
+      "image": "E:\\ECHO\\docs\\received\\LL-20260912-233230-F4D7\\image.jpg",
+      "metadata": "E:\\ECHO\\docs\\received\\LL-20260912-233230-F4D7\\metadata.json",
+      "image_filename": "LL-20260912-233230-F4D7.jpg",
+      "json_filename": "LL-20260912-233230-F4D7.json",
+      "image_size": 69370,
+      "json_size": 717
+    }
+  }
+}
